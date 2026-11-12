@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Leave a Review — ServiceMate{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center pt-3">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+      <h4 class="fw-bold text-dark mb-1"><i class="bi bi-star-fill text-warning me-2"></i> Rate Your Service Experience</h4>
+      <p class="text-muted small mb-4">
+        Your verified feedback directly updates the provider's neighborhood rating.
+      </p>
+
+      <div class="p-3 bg-light rounded-3 mb-4">
+        <div class="fw-bold text-dark">{{ booking.service.title }}</div>
+        <div class="small text-muted">Provided by: {{ booking.service.provider.business_name }}</div>
+      </div>
+
+      <form method="POST" action="{% url 'submit_review' booking_id=booking.id %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Rating Score</label>
+          <select name="rating" class="form-select" required>
+            <option value="5" selected>★★★★★ 5 Stars — Excellent Service</option>
+            <option value="4">★★★★☆ 4 Stars — Very Good</option>
+            <option value="3">★★★☆☆ 3 Stars — Average</option>
+            <option value="2">★★☆☆☆ 2 Stars — Below Expectation</option>
+            <option value="1">★☆☆☆☆ 1 Star — Poor Experience</option>
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">Your Detailed Feedback</label>
+          <textarea name="comment" class="form-control" rows="4" placeholder="How punctual, professional, and effective was the technician?..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">Submit Verified Review</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

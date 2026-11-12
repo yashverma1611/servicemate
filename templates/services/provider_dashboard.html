@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Provider Control Hub — ServiceMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold text-dark"><i class="bi bi-briefcase-fill text-primary me-2"></i> Provider Control Hub</h3>
+    <div class="text-muted small">
+      <strong>{{ profile.business_name }}</strong> • {{ user.email }} • 
+      <span class="badge bg-success-subtle text-success border border-success-subtle">Verified Provider</span>
+    </div>
+  </div>
+  <span class="badge bg-primary px-3 py-2 fs-6">ROLE: SERVICE PROVIDER</span>
+</div>
+
+<!-- KPI Metric Cards (Page 21 Mockup) -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
+      <div class="text-muted small text-uppercase fw-semibold mb-1">Total Earnings Settled</div>
+      <div class="display-6 fw-bold text-success">₹ {{ total_earnings|floatformat:2 }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
+      <div class="text-muted small text-uppercase fw-semibold mb-1">Jobs Completed</div>
+      <div class="display-6 fw-bold text-primary">{{ total_completed }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white text-center">
+      <div class="text-muted small text-uppercase fw-semibold mb-1">Rating Score</div>
+      <div class="display-6 fw-bold text-warning"><i class="bi bi-star-fill text-warning me-1"></i> {{ profile.average_rating }} / 5.0</div>
+    </div>
+  </div>
+</div>
+
+<!-- Bookings Management Table -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
+  <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+    <h6 class="fw-bold text-dark mb-0"><i class="bi bi-calendar-event text-primary me-2"></i> Incoming Service Booking Requests ({{ bookings|length }})</h6>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-uppercase">
+        <tr>
+          <th>Booking ID</th>
+          <th>Customer</th>
+          <th>Area / Location</th>
+          <th>Service</th>
+          <th>Scheduled Slot</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th class="text-end">Lifecycle Actions</th>
+        </tr>
+      </thead>
+      <tbody class="small">
+        {% if bookings %}
+          {% for b in bookings %}
+            <tr>
+              <td><code class="fw-bold text-primary">#BK-{{ b.booking_id|slice:":8" }}</code></td>
+              <td class="fw-bold text-dark">{{ b.customer.get_full_name|default:b.customer.username }}</td>
+              <td class="text-secondary">{{ b.address.area|default:"Lucknow" }}</td>
+              <td>{{ b.service.title }}</td>
+              <td>{{ b.timeslot.date|date:"d M" }} at {{ b.timeslot.start_time|time:"g:i A" }}</td>
+              <td class="fw-bold text-dark">₹ {{ b.total_price }}</td>
+              <td>
+                {% if b.status == 'PENDING' %}
+                  <span class="badge bg-warning-subtle text-warning-emphasis">PENDING</span>
+                {% elif b.status == 'ACCEPTED' %}
+                  <span class="badge bg-primary-subtle text-primary">ACCEPTED</span>
+                {% elif b.status == 'COMPLETED' %}
+                  <span class="badge bg-success-subtle text-success">COMPLETED</span>
+                {% else %}
+                  <span class="badge bg-danger-subtle text-danger">CANCELLED</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex gap-1">
+                  {% if b.status == 'PENDING' %}
+                    <form method="POST" action="{% url 'update_booking_status' booking_id=b.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="status" value="ACCEPTED" />
+                      <button type="submit" class="btn btn-sm btn-success fw-bold">Accept</button>
+                    </form>
+                    <form method="POST" action="{% url 'update_booking_status' booking_id=b.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="status" value="CANCELLED" />
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                    </form>
+                  {% elif b.status == 'ACCEPTED' %}
+                    <form method="POST" action="{% url 'update_booking_status' booking_id=b.id %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="status" value="COMPLETED" />
+                      <button type="submit" class="btn btn-sm btn-primary fw-bold">Mark Completed</button>
+                    </form>
+                  {% else %}
+                    <span class="text-muted small">No actions</span>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-4 text-muted">No booking requests received yet.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

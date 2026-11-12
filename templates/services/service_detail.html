@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ service.title }} — ServiceMate{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <a href="{% url 'home' %}" class="btn btn-link text-decoration-none px-0 mb-3 text-secondary">
+      <i class="bi bi-chevron-left me-1"></i> Back to all services
+    </a>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 fw-bold">
+          {{ service.category.name }}
+        </span>
+        <div class="star-rating fw-bold fs-5">
+          <i class="bi bi-star-fill"></i> {{ service.provider.average_rating }} / 5.0
+        </div>
+      </div>
+
+      <h2 class="fw-bold text-dark mt-2 mb-3">{{ service.title }}</h2>
+      <div class="fs-3 fw-bold text-primary mb-3">₹ {{ service.price }} <span class="fs-6 text-muted fw-normal">({{ service.duration_minutes }} minutes service)</span></div>
+
+      <h5 class="fw-bold text-dark mt-4 mb-2">Service Description</h5>
+      <p class="text-secondary leading-relaxed">{{ service.description }}</p>
+
+      <!-- Provider Card -->
+      <div class="p-4 bg-light rounded-4 border mt-4">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 56px; height: 56px;">
+            {{ service.provider.business_name|slice:":1" }}
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0">{{ service.provider.business_name }}</h5>
+            <div class="text-muted small">
+              <i class="bi bi-patch-check-fill text-success me-1"></i> Verified Local Technician • {{ service.provider.experience_years }} Years Field Experience
+            </div>
+          </div>
+        </div>
+        <p class="small text-secondary mt-3 mb-0">{{ service.provider.bio }}</p>
+      </div>
+
+      <!-- Customer Reviews Section -->
+      <div class="mt-5 border-top pt-4">
+        <h5 class="fw-bold text-dark mb-3">Customer Reviews & Ratings ({{ reviews|length }})</h5>
+        {% if reviews %}
+          {% for r in reviews %}
+            <div class="card border-0 bg-light rounded-3 p-3 mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-bold text-dark small">{{ r.booking.customer.username }}</span>
+                <span class="star-rating small"><i class="bi bi-star-fill"></i> {{ r.rating }} / 5</span>
+              </div>
+              <p class="small text-secondary mb-1">"{{ r.comment }}"</p>
+              <div class="text-muted" style="font-size: 0.75rem;">{{ r.created_at|date:"d M Y" }}</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small">No reviews submitted yet for this provider.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Form Sidebar -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 90px;">
+      <h4 class="fw-bold text-dark mb-3"><i class="bi bi-calendar2-check text-primary me-2"></i> Book This Service</h4>
+
+      {% if user.is_authenticated and user.is_customer %}
+        <form method="POST" action="{% url 'create_booking' service_id=service.id %}">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Select Available Slot</label>
+            {% if slots %}
+              <div class="d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
+                {% for slot in slots %}
+                  <label class="p-3 border rounded-3 d-flex align-items-center gap-2 cursor-pointer bg-light">
+                    <input type="radio" name="timeslot_id" value="{{ slot.id }}" required class="form-check-input" />
+                    <div>
+                      <div class="fw-bold text-dark small">{{ slot.date|date:"l, d F Y" }}</div>
+                      <div class="text-muted small">{{ slot.start_time|time:"g:i A" }} - {{ slot.end_time|time:"g:i A" }}</div>
+                    </div>
+                  </label>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="alert alert-warning small mb-0">No open booking slots available at this moment.</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Service Address</label>
+            {% if addresses %}
+              <select name="address_id" class="form-select" required>
+                {% for addr in addresses %}
+                  <option value="{{ addr.id }}">{{ addr.street_address }}, {{ addr.area }} ({{ addr.pincode }})</option>
+                {% endfor %}
+              </select>
+            {% else %}
+              <div class="alert alert-info small py-2">
+                No saved address found. <a href="{% url 'profile' %}" class="fw-bold">Add Address in Profile</a>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-semibold">Special Instructions for Technician</label>
+            <textarea name="notes" class="form-control" rows="2" placeholder="e.g. Ring bell, 2nd floor, bring extension wire..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm" {% if not slots %}disabled{% endif %}>
+            Confirm Booking (₹ {{ service.price }})
+          </button>
+        </form>
+      {% elif not user.is_authenticated %}
+        <div class="text-center py-4">
+          <p class="text-muted small">Sign in to choose a slot and confirm your booking.</p>
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary w-100 fw-bold">Sign In to Book</a>
+        </div>
+      {% else %}
+        <div class="alert alert-secondary small">
+          You are currently signed in with a {{ user.role }} account. Only registered customers can book services.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

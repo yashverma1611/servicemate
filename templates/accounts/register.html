@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Register — ServiceMate{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center pt-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5 bg-white">
+      <div class="text-center mb-4">
+        <i class="bi bi-person-plus-fill text-primary display-5"></i>
+        <h3 class="fw-bold mt-2">Join ServiceMate</h3>
+        <p class="text-muted small">Register as a Customer or an Independent Service Provider</p>
+      </div>
+
+      <form method="POST" action="{% url 'register' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Username</label>
+          <input type="text" name="username" class="form-control" placeholder="choose a unique username" required />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Email Address</label>
+          <input type="email" name="email" class="form-control" placeholder="name@example.com" required />
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Phone Number</label>
+            <input type="text" name="phone" class="form-control" placeholder="+91 9876543210" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">City</label>
+            <input type="text" name="city" class="form-control" value="Lucknow" />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Account Type</label>
+          <select name="role" id="roleSelector" class="form-select" onchange="toggleProviderFields()">
+            <option value="CUSTOMER" selected>Customer (Book Home Services)</option>
+            <option value="PROVIDER">Service Provider / Technician (Offer Trade Services)</option>
+          </select>
+        </div>
+
+        <!-- Dynamic Provider Fields -->
+        <div id="providerFields" style="display: none;" class="p-3 bg-light rounded-3 border mb-3">
+          <h6 class="fw-bold text-dark mb-2">Provider Profile Details</h6>
+          <div class="mb-2">
+            <label class="form-label small">Trade / Business Name</label>
+            <input type="text" name="business_name" class="form-control" placeholder="e.g. Ramesh Electrical & AC Works" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Years of Experience</label>
+            <input type="number" name="experience" class="form-control" value="4" min="0" />
+          </div>
+          <div>
+            <label class="form-label small">Short Bio / Trade Description</label>
+            <textarea name="bio" class="form-control" rows="2" placeholder="Describe your technical certifications and expertise..."></textarea>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label small fw-semibold">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Minimum 6 characters" required minlength="6" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100 fs-6 fw-bold">Complete Registration</button>
+      </form>
+
+      <div class="text-center mt-4 border-top pt-3">
+        <span class="text-muted small">Already have an account? </span>
+        <a href="{% url 'login' %}" class="small fw-bold text-decoration-none">Sign in here</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleProviderFields() {
+    const selector = document.getElementById('roleSelector');
+    const fields = document.getElementById('providerFields');
+    fields.style.display = (selector.value === 'PROVIDER') ? 'block' : 'none';
+  }
+</script>
+{% endblock %}

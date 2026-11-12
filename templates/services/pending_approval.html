@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Provider Account Pending Approval — ServiceMate{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center pt-5">
+  <div class="col-md-6 text-center">
+    <div class="card p-5 border-0 shadow-sm rounded-4 bg-white">
+      <i class="bi bi-shield-exclamation text-warning display-3 mb-3"></i>
+      <h3 class="fw-bold">Provider Verification in Progress</h3>
+      <p class="text-muted mt-2">
+        Your service technician profile has been created and is currently awaiting administrator KYC verification.
+        Once reviewed by the administrative staff, you will be able to list services, define calendar time slots, and accept bookings.
+      </p>
+      <div class="mt-4">
+        <a href="{% url 'home' %}" class="btn btn-outline-primary">Return to Marketplace</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

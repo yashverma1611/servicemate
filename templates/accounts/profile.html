@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}User Profile — ServiceMate{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+      <div class="text-center mb-3">
+        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center fw-bold fs-3 mb-2" style="width: 64px; height: 64px;">
+          {{ user.username|slice:":1"|upper }}
+        </div>
+        <h4 class="fw-bold text-dark mb-0">{{ user.get_full_name|default:user.username }}</h4>
+        <span class="badge bg-secondary mt-1">{{ user.role }}</span>
+      </div>
+
+      <div class="border-top pt-3 small">
+        <div class="mb-2"><strong>Email:</strong> {{ user.email }}</div>
+        <div class="mb-2"><strong>Phone:</strong> {{ user.phone_number|default:"Not provided" }}</div>
+        <div class="mb-2"><strong>City:</strong> {{ user.city }}</div>
+        <div><strong>Joined:</strong> {{ user.created_at|date:"d M Y" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+      <h5 class="fw-bold text-dark mb-3"><i class="bi bi-geo-alt-fill text-danger me-2"></i> Saved Service Addresses</h5>
+
+      {% if addresses %}
+        <div class="d-flex flex-column gap-2 mb-4">
+          {% for addr in addresses %}
+            <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold text-dark small">{{ addr.street_address }}</div>
+                <div class="text-muted small">{{ addr.area }}, {{ addr.city }} - {{ addr.pincode }}</div>
+              </div>
+              {% if addr.is_default %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Default</span>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small">No saved addresses. Add your location below so technicians can visit.</p>
+      {% endif %}
+
+      <h6 class="fw-bold text-dark mb-2 border-top pt-3">Add New Address</h6>
+      <form method="POST" action="{% url 'profile' %}">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small">House / Flat / Street Address</label>
+          <input type="text" name="street" class="form-control" placeholder="House 4B, Sector 5, Vikas Nagar" required />
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small">Area / Colony</label>
+            <input type="text" name="area" class="form-control" placeholder="Gomti Nagar" required />
+          </div>
+          <div class="col-6">
+            <label class="form-label small">Pincode</label>
+            <input type="text" name="pincode" class="form-control" placeholder="226010" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm fw-bold">Save Address</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

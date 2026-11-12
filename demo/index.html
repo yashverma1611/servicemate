@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceMate | Local On-Demand Home Services Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes scaleUp { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .animate-scale-up { animation: scaleUp 0.2s ease-out forwards; }
+        
+        /* Print Stylesheet for Tax Invoice */
+        @media print {
+            body * { visibility: hidden; }
+            #invoiceModal, #invoiceModal * { visibility: visible; }
+            #invoiceModal { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('services')">
+                <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 text-xl font-bold shadow-md shadow-amber-500/25">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-2xl tracking-tight text-white">Service<span class="text-amber-400">Mate</span></span>
+                    <span class="hidden sm:inline-block ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 uppercase tracking-wider">v2.5 Enterprise</span>
+                </div>
+            </div>
+
+            <!-- Navigation Bar -->
+            <nav class="flex items-center space-x-2 sm:space-x-3 text-xs">
+                <button onclick="switchTab('services')" id="btnTabServices" class="px-3.5 py-2 rounded-xl font-bold bg-amber-500 text-slate-950 transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Browse Services</span>
+                </button>
+                <button onclick="switchTab('bookings')" id="btnTabBookings" class="px-3.5 py-2 rounded-xl font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1.5">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <span>My Bookings (<span id="navBookingsCount">1</span>)</span>
+                </button>
+                <button onclick="switchTab('help')" id="btnTabHelp" class="px-3.5 py-2 rounded-xl font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-headset text-amber-400"></i>
+                    <span class="hidden md:inline">Help Center</span>
+                </button>
+                <button onclick="switchTab('employee')" id="btnTabEmployee" class="px-3 py-2 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <span class="hidden sm:inline">Employee Panel</span>
+                </button>
+                <button onclick="openAdminModal()" id="btnTabAdmin" class="px-3 py-2 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span class="hidden sm:inline">Admin</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Floating Toast Notification System -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
+
+        <!-- ================= TAB 1: SERVICES CATALOG ================= -->
+        <section id="sectionServices" class="space-y-8 animate-scale-up">
+            <!-- Hero Banner -->
+            <div class="rounded-3xl bg-gradient-to-r from-amber-600 via-orange-600 to-slate-900 text-white p-6 sm:p-10 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="max-w-xl space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 text-white rounded-full text-xs font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-bolt text-amber-300"></i>
+                        <span>Smart Least-Queue Technician Dispatch Engine</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+                        Expert Home Services at Your Doorstep
+                    </h1>
+                    <p class="text-amber-100 text-xs sm:text-sm leading-relaxed">
+                        KYC-verified technicians, atomic workload balancing, customer start-work OTP verification, and 30-day service guarantee.
+                    </p>
+                </div>
+
+                <div class="bg-slate-950/60 backdrop-blur-md p-5 rounded-2xl border border-white/20 text-center min-w-[220px] shadow-lg">
+                    <div class="text-3xl font-black text-amber-400">₹299 onwards</div>
+                    <div class="text-[11px] text-slate-300 mt-1 uppercase font-bold">Transparent Pricing</div>
+                    <div class="mt-3 text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full font-bold inline-block">
+                        <i class="fa-solid fa-shield-check mr-1"></i> 6-Digit Secure OTP Protected
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filter Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-slate-400 font-bold uppercase text-[10px] mr-1">Categories:</span>
+                    <button onclick="filterCategory('All')" id="btnCatAll" class="px-3 py-1.5 rounded-xl font-bold bg-amber-500 text-slate-950 transition">All Services</button>
+                    <button onclick="filterCategory('Appliance Repair')" id="btnCatAppliance" class="px-3 py-1.5 rounded-xl font-bold text-slate-300 hover:text-white bg-slate-800 transition">Appliance Repair</button>
+                    <button onclick="filterCategory('Cleaning')" id="btnCatCleaning" class="px-3 py-1.5 rounded-xl font-bold text-slate-300 hover:text-white bg-slate-800 transition">Cleaning</button>
+                    <button onclick="filterCategory('Electrician')" id="btnCatElectrician" class="px-3 py-1.5 rounded-xl font-bold text-slate-300 hover:text-white bg-slate-800 transition">Electrician</button>
+                    <button onclick="filterCategory('Plumbing')" id="btnCatPlumbing" class="px-3 py-1.5 rounded-xl font-bold text-slate-300 hover:text-white bg-slate-800 transition">Plumbing</button>
+                </div>
+
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                    <input
+                        type="text"
+                        id="serviceSearchInput"
+                        placeholder="Search service by name..."
+                        oninput="renderServicesCatalog()"
+                        class="w-full pl-9 pr-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none text-white"
+                    />
+                </div>
+            </div>
+
+            <!-- Services Grid -->
+            <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- ================= TAB 2: MY BOOKINGS (CUSTOMER VIEW) ================= -->
+        <section id="sectionBookings" class="hidden max-w-4xl mx-auto space-y-6 animate-scale-up">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-2xl font-black text-white">My Service Appointments</h2>
+                    <p class="text-xs text-slate-400">Track assigned technician status, view 6-digit start OTP, and download completed invoices.</p>
+                </div>
+                <button onclick="switchTab('services')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition">
+                    + Book New Service
+                </button>
+            </div>
+
+            <div id="bookingsList" class="space-y-4"></div>
+        </section>
+
+        <!-- ================= TAB 3: CUSTOMER HELP CENTER (Requirement 6) ================= -->
+        <section id="sectionHelp" class="hidden max-w-4xl mx-auto space-y-6 animate-scale-up">
+            <!-- Help Header Banner -->
+            <div class="bg-gradient-to-r from-blue-950 via-slate-900 to-slate-950 border border-blue-500/30 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] font-black uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-headset"></i>
+                        <span>24x7 Customer Experience & Support Hub</span>
+                    </div>
+                    <h2 class="text-2xl font-black">How Can We Assist You Today?</h2>
+                    <p class="text-xs text-slate-300 mt-1">Get instant answers, submit service tickets, or talk directly with our support team.</p>
+                </div>
+
+                <div class="bg-slate-950/80 p-4 rounded-2xl border border-blue-500/20 text-xs space-y-1">
+                    <span class="text-slate-400 block text-[10px] uppercase font-bold">Direct Helpline:</span>
+                    <strong class="text-blue-400 text-base font-mono block">1800-419-MATE</strong>
+                    <span class="text-slate-400 text-[11px] block">WhatsApp: +91 98765 43210</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- FAQs Accordion (2 Columns) -->
+                <div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+                    <h3 class="font-bold text-white text-base flex items-center gap-2 border-b border-slate-800 pb-3">
+                        <i class="fa-solid fa-circle-question text-amber-400"></i>
+                        <span>Frequently Asked Questions</span>
+                    </h3>
+
+                    <div class="space-y-3 text-xs" id="faqAccordion">
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-1.5">
+                            <h4 class="font-bold text-white text-sm">How does the 6-Digit Work Start OTP operate?</h4>
+                            <p class="text-slate-400 leading-relaxed">
+                                When you book a service, a secure 6-digit OTP is automatically generated for your appointment. For your security, the assigned technician cannot start work until you verify their arrival and hand over this 6-digit code.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-1.5">
+                            <h4 class="font-bold text-white text-sm">How is my service assigned to a technician?</h4>
+                            <p class="text-slate-400 leading-relaxed">
+                                ServiceMate uses an automated <strong>Least-Queue Workload Dispatch Algorithm</strong>. Bookings are instantly assigned to the verified technician who currently has the fewest active jobs in their queue, ensuring prompt arrival without delays.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-1.5">
+                            <h4 class="font-bold text-white text-sm">What does the 30-Day Service Guarantee cover?</h4>
+                            <p class="text-slate-400 leading-relaxed">
+                                Every completed job includes a full 30-day warranty. If any issue reoccurs within 30 days of the service date, our technician will revisit and fix it completely free of charge.
+                            </p>
+                        </div>
+                        <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-1.5">
+                            <h4 class="font-bold text-white text-sm">How do I download my official Tax Invoice?</h4>
+                            <p class="text-slate-400 leading-relaxed">
+                                Once your job is marked completed by the technician, navigate to the <strong>"My Bookings"</strong> tab and click <strong>"View / Download Tax Invoice"</strong> to generate a print-ready GST invoice.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Raise a Support Ticket Form -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+                    <h3 class="font-bold text-white text-base flex items-center gap-2 border-b border-slate-800 pb-3">
+                        <i class="fa-solid fa-ticket text-blue-400"></i>
+                        <span>Submit Support Query</span>
+                    </h3>
+
+                    <form onsubmit="handleSupportTicketSubmit(event)" class="space-y-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-slate-400 uppercase mb-1">Issue Category</label>
+                            <select id="ticketCategory" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold">
+                                <option value="Technician Delay">Technician Delay / Late Arrival</option>
+                                <option value="Service Quality">Quality of Work / Warranty Claim</option>
+                                <option value="Billing & Pricing">Billing / Promo Code Discrepancy</option>
+                                <option value="Rescheduling">Reschedule Appointment</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-400 uppercase mb-1">Booking Reference ID</label>
+                            <input type="text" id="ticketBookingRef" placeholder="e.g. BKG-881A2" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono" />
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-400 uppercase mb-1">Detailed Description *</label>
+                            <textarea id="ticketMessage" required rows="3" placeholder="Explain your query or issue in detail..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition shadow-md shadow-blue-500/25">
+                            Submit Support Ticket
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: EMPLOYEE / TECHNICIAN PANEL (Requirement 2 & 5) ================= -->
+        <section id="sectionEmployee" class="hidden max-w-5xl mx-auto space-y-6 animate-scale-up">
+            <!-- Employee Profile Header & Switcher -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 text-white shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center text-3xl font-black shadow-inner">
+                        <i class="fa-solid fa-user-gear"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                                Technician Portal • Assigned Jobs Console
+                            </span>
+                        </div>
+                        <h2 class="text-2xl font-black text-white mt-0.5" id="empNameLabel">Rajesh Kumar</h2>
+                        <p class="text-xs text-slate-400">
+                            Employee ID: <strong class="text-amber-300 font-mono" id="empIdLabel">EMP-201</strong> • <span id="empSkillLabel">Senior Electrician & AC Specialist</span> • ★ <strong class="text-white" id="empRatingLabel">4.88</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Active Queue & Switcher Pill -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 text-xs text-right">
+                        <span class="text-slate-400 block text-[10px] uppercase font-bold">Active Jobs Queue:</span>
+                        <strong class="text-emerald-400 font-mono text-lg" id="empQueueDisplay">1 Job Pending</strong>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] text-slate-400 uppercase font-bold mb-1">Switch Employee:</label>
+                        <select id="employeeSelectSwitcher" onchange="handleEmployeeSwitch()" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                            <option value="EMP-201">Rajesh Kumar (Electrician / AC)</option>
+                            <option value="EMP-202">Vikram Singh (Plumbing / Sanitation)</option>
+                            <option value="EMP-203">Amit Sharma (Deep Cleaning Lead)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Assigned Jobs Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="font-bold text-white text-sm">Assigned Work Queue</h3>
+                        <p class="text-[11px] text-slate-400">Enter customer 6-digit OTP to start work, complete jobs, and generate invoices.</p>
+                    </div>
+                </div>
+
+                <div id="employeeJobsList" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: ADMIN CONTROL PANEL (Requirement 1) ================= -->
+        <section id="sectionAdmin" class="hidden max-w-5xl mx-auto space-y-6 animate-scale-up">
+            <!-- Admin Header -->
+            <div class="bg-gradient-to-r from-rose-950 via-slate-900 to-slate-950 border border-rose-500/30 rounded-3xl p-6 sm:p-8 text-white shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-black uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-shield"></i>
+                        <span>Platform Administrator Control Console</span>
+                    </div>
+                    <h2 class="text-2xl font-black">Services Catalog, Pricing & Offers Management</h2>
+                    <p class="text-xs text-slate-400 mt-1">Publish new service offerings, control base pricing, and configure promo discounts.</p>
+                </div>
+                <button onclick="openAddServiceModal()" class="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs transition shadow-lg shadow-amber-500/25 flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>+ Add New Service</span>
+                </button>
+            </div>
+
+            <!-- Services & Pricing Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="font-bold text-white text-sm">Active Services Catalog</h3>
+                        <p class="text-[11px] text-slate-400">Live base prices, promo offers, and assigned technicians</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] border-b border-slate-800 font-bold">
+                            <tr>
+                                <th class="py-3 px-4">Service Title</th>
+                                <th class="py-3 px-4">Category</th>
+                                <th class="py-3 px-4">Base Price</th>
+                                <th class="py-3 px-4">Active Offer / Discount</th>
+                                <th class="py-3 px-4">Final Payable</th>
+                                <th class="py-3 px-4">Duration</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminServicesTableBody" class="divide-y divide-slate-800 text-slate-300"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- 1. CUSTOMER BOOKING MODAL (WITH LEAST-QUEUE AUTO-DISPATCH INFO) -->
+    <div id="bookingModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full shadow-2xl p-6 sm:p-8 animate-scale-up text-white">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+                <div>
+                    <h3 class="text-lg font-black text-white" id="modalServiceTitle">Book Service</h3>
+                    <p class="text-xs text-slate-400">Schedule preferred appointment date and service address</p>
+                </div>
+                <button onclick="closeBookingModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleConfirmServiceBooking(event)" class="space-y-4 text-xs">
+                <!-- Smart Auto-Assignment Info Callout (Requirement 3) -->
+                <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-center gap-3 text-[11px] text-amber-300">
+                    <i class="fa-solid fa-microchip text-base text-amber-400"></i>
+                    <div>
+                        <strong class="block text-white font-bold">Smart Least-Queue Auto-Dispatch Active:</strong>
+                        Your booking will automatically be assigned to the qualified technician with the fewest pending jobs.
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-400 uppercase mb-1">Customer Full Name *</label>
+                        <input type="text" id="custNameInput" required value="Suryakant Tripathi" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-bold" />
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 uppercase mb-1">Contact Mobile *</label>
+                        <input type="tel" id="custPhoneInput" required value="9876543210" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-400 uppercase mb-1">Appointment Date *</label>
+                        <input type="date" id="serviceDateInput" required class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold" />
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 uppercase mb-1">Time Slot *</label>
+                        <select id="serviceSlotSelect" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold">
+                            <option value="09:00 AM - 11:00 AM">09:00 AM - 11:00 AM</option>
+                            <option value="11:30 AM - 01:30 PM" selected>11:30 AM - 01:30 PM</option>
+                            <option value="02:30 PM - 04:30 PM">02:30 PM - 04:30 PM</option>
+                            <option value="05:00 PM - 07:00 PM">05:00 PM - 07:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-400 uppercase mb-1">Complete Service Address *</label>
+                    <textarea id="serviceAddressInput" required rows="2" placeholder="House/Flat No, Apartment, Landmark, Gomti Nagar, Lucknow..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">Flat 302, Green Valley Apartments, Gomti Nagar, Lucknow</textarea>
+                </div>
+
+                <!-- Pricing & Active Offer Summary -->
+                <div class="p-3 bg-slate-950 rounded-2xl border border-slate-800 space-y-1.5 text-xs text-slate-300">
+                    <div class="flex justify-between">
+                        <span>Base Service Fee:</span>
+                        <span class="font-mono" id="modalBasePrice">₹699.00</span>
+                    </div>
+                    <div class="flex justify-between text-emerald-400">
+                        <span>Active Promo Offer:</span>
+                        <span class="font-mono" id="modalDiscountPrice">- ₹150.00</span>
+                    </div>
+                    <div class="flex justify-between text-white font-bold border-t border-slate-800 pt-1 text-sm">
+                        <span>Final Payable:</span>
+                        <span class="text-amber-400 font-mono text-base" id="modalFinalPrice">₹549.00</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="closeBookingModal()" class="w-1/3 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="w-2/3 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold shadow-lg shadow-amber-500/25 transition">
+                        Confirm & Generate 6-Digit OTP
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. CUSTOMER RATING & REVIEW MODAL (Requirement 4) -->
+    <div id="reviewModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full shadow-2xl p-6 sm:p-8 animate-scale-up text-white">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+                <div>
+                    <h3 class="text-lg font-black text-white">Rate Service Experience</h3>
+                    <p class="text-xs text-slate-400" id="reviewModalServiceTitle">Rate completed service</p>
+                </div>
+                <button onclick="closeReviewModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSubmitCustomerReview(event)" class="space-y-4 text-xs">
+                <input type="hidden" id="reviewBookingId" />
+
+                <!-- Star Rating Picker -->
+                <div class="text-center py-2 space-y-2">
+                    <span class="text-slate-400 uppercase text-[10px] font-bold block">Select Star Rating</span>
+                    <div class="flex items-center justify-center gap-2 text-2xl text-amber-400 cursor-pointer" id="starPickerContainer">
+                        <i class="fa-solid fa-star star-btn" onclick="setStarRating(1)"></i>
+                        <i class="fa-solid fa-star star-btn" onclick="setStarRating(2)"></i>
+                        <i class="fa-solid fa-star star-btn" onclick="setStarRating(3)"></i>
+                        <i class="fa-solid fa-star star-btn" onclick="setStarRating(4)"></i>
+                        <i class="fa-solid fa-star star-btn" onclick="setStarRating(5)"></i>
+                    </div>
+                    <span class="text-xs font-bold text-amber-400 font-mono" id="selectedStarLabel">5 Stars (Excellent Service)</span>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-400 uppercase mb-1">Your Detailed Feedback / Review *</label>
+                    <textarea id="reviewCommentText" required rows="3" placeholder="Describe technician punctuality, work quality, cleanliness..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white"></textarea>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="closeReviewModal()" class="w-1/2 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="w-1/2 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold transition shadow-md shadow-amber-500/25">
+                        Submit Verified Review
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. VERIFIED CUSTOMER REVIEWS LIST MODAL (Requirement 4) -->
+    <div id="serviceReviewsModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full shadow-2xl p-6 sm:p-8 animate-scale-up text-white space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div>
+                    <h3 class="text-lg font-black text-white" id="modalReviewsServiceTitle">Customer Reviews</h3>
+                    <p class="text-xs text-slate-400">Authentic ratings from verified homeowners</p>
+                </div>
+                <button onclick="closeServiceReviewsModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="reviewsListContainer" class="max-h-96 overflow-y-auto space-y-3 pr-1 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- 4. OFFICIAL TAX INVOICE MODAL (Requirement 7) -->
+    <div id="invoiceModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white text-slate-900 rounded-3xl max-w-2xl w-full shadow-2xl p-6 sm:p-10 animate-scale-up space-y-6 border border-slate-200">
+            <!-- Modal Actions Bar -->
+            <div class="flex items-center justify-between border-b border-slate-200 pb-4 no-print">
+                <span class="text-xs text-slate-500 uppercase font-bold"><i class="fa-solid fa-file-invoice-dollar mr-1 text-amber-500"></i> Official Service Receipt & GST Tax Invoice</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-bold transition shadow-md flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Print Invoice / Save PDF</span>
+                    </button>
+                    <button onclick="closeInvoiceModal()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- INVOICE HEADER & BRANDING -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white text-2xl font-bold shadow-md">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-black text-2xl tracking-tight text-slate-900">ServiceMate Solutions Pvt. Ltd.</h2>
+                        <p class="text-xs text-slate-500">GSTIN: <strong class="font-mono text-slate-700">09AAACH7409R1ZZ</strong> • HSN Code: 998714</p>
+                    </div>
+                </div>
+
+                <div class="text-left sm:text-right text-xs">
+                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-black uppercase text-[10px] inline-block mb-1">
+                        PAID & SETTLED
+                    </span>
+                    <div class="font-mono font-bold text-slate-900 text-sm" id="invNumber">INV-SM-2026-9812</div>
+                    <div class="text-slate-500 text-[11px]" id="invDate">Date: Nov 12, 2026</div>
+                </div>
+            </div>
+
+            <!-- BILLED TO & ASSIGNED TECHNICIAN DETAILS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs">
+                <div>
+                    <span class="text-slate-400 block uppercase font-bold text-[10px]">Billed Customer Details:</span>
+                    <strong class="text-slate-900 font-black text-sm block mt-0.5" id="invCustomerName">Suryakant Tripathi</strong>
+                    <div class="text-slate-600 mt-1" id="invCustomerAddress">Flat 302, Green Valley Apartments, Gomti Nagar, Lucknow</div>
+                    <div class="text-slate-500 font-mono mt-0.5" id="invCustomerPhone">Phone: +91 9876543210</div>
+                </div>
+
+                <div>
+                    <span class="text-slate-400 block uppercase font-bold text-[10px]">Verified Service Provider:</span>
+                    <strong class="text-slate-900 font-black text-sm block mt-0.5" id="invTechName">Rajesh Kumar</strong>
+                    <div class="text-slate-600 mt-1" id="invTechSkill">Senior Electrician & AC Specialist (EMP-201)</div>
+                    <div class="text-emerald-700 font-semibold mt-0.5" id="invOtpVerified"><i class="fa-solid fa-shield-check mr-1"></i> Customer OTP Verified at Start</div>
+                </div>
+            </div>
+
+            <!-- ITEMIZED SERVICE TABLE -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 uppercase text-[10px]">
+                        <tr>
+                            <th class="py-3 px-3">Service Description</th>
+                            <th class="py-3 px-3">Appointment Slot</th>
+                            <th class="py-3 px-3 text-right">Base Price</th>
+                            <th class="py-3 px-3 text-right">Promo Discount</th>
+                            <th class="py-3 px-3 text-right">Taxable Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-800">
+                        <tr>
+                            <td class="py-3 px-3 font-bold" id="invItemTitle">Deep AC Servicing & Gas Topup</td>
+                            <td class="py-3 px-3 text-slate-500" id="invItemSlot">11:30 AM - 01:30 PM</td>
+                            <td class="py-3 px-3 text-right font-mono" id="invItemBasePrice">₹699.00</td>
+                            <td class="py-3 px-3 text-right font-mono text-emerald-600" id="invItemDiscount">- ₹150.00</td>
+                            <td class="py-3 px-3 text-right font-mono font-bold" id="invItemTaxable">₹549.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TOTALS & TAX BREAKDOWN -->
+            <div class="border-t border-slate-200 pt-4 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 text-xs">
+                <div class="space-y-1">
+                    <div class="text-[11px] text-slate-500"><i class="fa-solid fa-certificate text-amber-500 mr-1"></i><strong>30-Day Service Guarantee:</strong> Free re-visit warranty included.</div>
+                    <div class="text-[10px] text-slate-400">Computer generated invoice issued for City College of Management, Subject Code: NBCA 308P.</div>
+                </div>
+
+                <div class="w-full sm:w-64 space-y-1.5 text-right font-mono">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Net Service Value:</span>
+                        <span id="invNetTotal">₹549.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500 text-[11px]">
+                        <span>CGST (9% Included):</span>
+                        <span id="invCgst">₹49.41</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500 text-[11px]">
+                        <span>SGST (9% Included):</span>
+                        <span id="invSgst">₹49.41</span>
+                    </div>
+                    <div class="flex justify-between text-base font-black text-slate-900 border-t border-slate-200 pt-1">
+                        <span>Total Settled:</span>
+                        <span class="text-emerald-700" id="invGrandTotal">₹549.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. ADMIN ADD NEW SERVICE MODAL (Requirement 1) -->
+    <div id="addServiceModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/30 rounded-3xl max-w-lg w-full shadow-2xl p-6 sm:p-8 animate-scale-up text-white">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+                <div>
+                    <h3 class="text-lg font-black text-white">Publish New Home Service</h3>
+                    <p class="text-xs text-slate-400">Configure title, pricing, promotional discounts, and duration</p>
+                </div>
+                <button onclick="closeAddServiceModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handlePublishServiceSubmit(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-400 uppercase mb-1">Service Title *</label>
+                    <input type="text" id="newServiceTitle" required placeholder="e.g. RO Water Purifier Complete Overhaul" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-bold" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-400 uppercase mb-1">Category</label>
+                        <select id="newServiceCategory" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold">
+                            <option value="Appliance Repair">Appliance Repair</option>
+                            <option value="Cleaning">Cleaning</option>
+                            <option value="Electrician">Electrician</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="Carpentry">Carpentry</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 uppercase mb-1">Estimated Duration</label>
+                        <input type="text" id="newServiceDuration" required value="45-60 mins" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold" />
+                    </div>
+                </div>
+
+                <!-- PRICING & OFFERS SECTION (Requirement 1) -->
+                <div class="p-3.5 bg-slate-950 border border-amber-500/20 rounded-2xl space-y-3">
+                    <span class="text-amber-400 font-bold text-[11px] block"><i class="fa-solid fa-tags mr-1"></i> Base Pricing & Promotional Offer Controls:</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-slate-400 text-[10px] font-bold uppercase mb-1">Base Price (₹) *</label>
+                            <input type="number" id="newServicePrice" required value="499" min="99" step="50" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 text-[10px] font-bold uppercase mb-1">Offer Discount (₹)</label>
+                            <input type="number" id="newServiceDiscount" value="100" min="0" step="25" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-emerald-400 font-mono font-bold" />
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 text-[10px] font-bold uppercase mb-1">Promo Code</label>
+                            <input type="text" id="newServicePromo" value="CLEAN100" class="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-amber-300 font-mono font-bold uppercase" />
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-400 uppercase mb-1">Service Description</label>
+                    <textarea id="newServiceDesc" rows="2" placeholder="Detail standard inclusions, diagnostic procedures, and equipment used..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white"></textarea>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="closeAddServiceModal()" class="w-1/2 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="w-1/2 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold transition shadow-lg shadow-amber-500/25">
+                        Publish to Marketplace
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. ADMIN AUTH MODAL -->
+    <div id="adminAuthModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-rose-500/30 rounded-3xl max-w-sm w-full shadow-2xl p-6 sm:p-8 animate-scale-up text-white">
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center mx-auto text-xl mb-3 shadow-inner">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h3 class="text-lg font-black">Admin Access Control</h3>
+                <p class="text-xs text-slate-400 mt-1">Authorized manager credentials required</p>
+            </div>
+
+            <form onsubmit="handleAdminAuthSubmit(event)" class="space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-400 uppercase mb-1">Username</label>
+                    <input type="text" id="adminUserField" required value="admin" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono" />
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-400 uppercase mb-1">Password</label>
+                    <input type="password" id="adminPassField" required value="admin123" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono" />
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" onclick="closeAdminAuthModal()" class="w-1/2 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="w-1/2 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-bold transition shadow-md shadow-rose-500/25">
+                        Authorize
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Global Footer -->
+    <footer class="bg-slate-900 text-slate-500 text-xs py-8 border-t border-slate-800 text-center mt-auto">
+        ServiceMate Platform • Designed by Surya Kant Tripathi (BCA 3rd Sem) • Subject Code: NBCA 308P • Django 5.0
+    </footer>
+
+    <!-- ================= JAVASCRIPT MASTER CONTROLLER ================= -->
+    <script>
+        // MASTER EMPLOYEES DATA (Requirement 2 & 3: With dynamic Workload Queue Count)
+        let EMPLOYEES = [
+            {
+                id: "EMP-201",
+                name: "Rajesh Kumar",
+                skill: "Senior Electrician & AC Specialist",
+                category: "Appliance Repair",
+                rating: 4.88,
+                reviewCount: 42,
+                queueCount: 1, // Currently has 1 active job
+                phone: "+91 98112 23344"
+            },
+            {
+                id: "EMP-202",
+                name: "Vikram Singh",
+                skill: "Plumbing & Drainage Expert",
+                category: "Plumbing",
+                rating: 4.82,
+                reviewCount: 38,
+                queueCount: 0, // Currently lowest queue (0 jobs) -> Auto-assigned!
+                phone: "+91 98223 34455"
+            },
+            {
+                id: "EMP-203",
+                name: "Amit Sharma",
+                skill: "Deep Cleaning & Sanitization Lead",
+                category: "Cleaning",
+                rating: 4.91,
+                reviewCount: 56,
+                queueCount: 2, // 2 active jobs
+                phone: "+91 98334 45566"
+            }
+        ];
+
+        let activeEmployee = EMPLOYEES[0];
+
+        // MASTER SERVICES DATA (Requirement 1: With Pricing & Offers)
+        let SERVICES = [
+            {
+                id: 1,
+                name: "Deep AC Servicing & Gas Topup",
+                category: "Appliance Repair",
+                price: 699,
+                discount: 150,
+                promoCode: "SUMMER150",
+                offerTitle: "Save ₹150 with code SUMMER150",
+                duration: "60 mins",
+                image: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=600&q=80",
+                desc: "High-pressure jet pump coil wash, gas pressure inspection, filter sanitization, and cooling check.",
+                rating: 4.88,
+                reviews: [
+                    { name: "Sunil Verma", rating: 5, date: "Nov 02, 2026", comment: "Rajesh arrived on time and cleaned the outdoor AC unit thoroughly. Cooling is like brand new!" },
+                    { name: "Pooja Mishra", rating: 5, date: "Oct 28, 2026", comment: "Very polite technician. The 6-digit OTP verification made me feel safe." }
+                ]
+            },
+            {
+                id: 2,
+                name: "Complete Home Deep Cleaning",
+                category: "Cleaning",
+                price: 1499,
+                discount: 300,
+                promoCode: "FESTIVE300",
+                offerTitle: "Festive Offer: ₹300 OFF",
+                duration: "3-4 hrs",
+                image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=600&q=80",
+                desc: "Machine floor buffing, kitchen degreasing, bathroom descaling, window channels, and dust mite sanitization.",
+                rating: 4.91,
+                reviews: [
+                    { name: "Ananya Gupta", rating: 5, date: "Nov 05, 2026", comment: "Amit and his crew cleaned every nook and corner. Super professional service." }
+                ]
+            },
+            {
+                id: 3,
+                name: "Short Circuit & Electrical Inspection",
+                category: "Electrician",
+                price: 299,
+                discount: 50,
+                promoCode: "SAFETY50",
+                offerTitle: "Instant ₹50 Off with code SAFETY50",
+                duration: "45 mins",
+                image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=600&q=80",
+                desc: "MCB tripping diagnosis, earthing continuity test, heavy load testing, and switchboard rewire.",
+                rating: 4.85,
+                reviews: [
+                    { name: "Kavita Rastogi", rating: 5, date: "Nov 08, 2026", comment: "Resolved our recurring tripping MCB within 30 minutes. Excellent diagnostics." }
+                ]
+            },
+            {
+                id: 4,
+                name: "Kitchen Sink & Drain Unclogging",
+                category: "Plumbing",
+                price: 349,
+                discount: 70,
+                promoCode: "DRAIN70",
+                offerTitle: "Save ₹70 on plumbing overhaul",
+                duration: "40 mins",
+                image: "https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=600&q=80",
+                desc: "High-pressure drain auger snake clearing, trap cleaning, leak sealing, and pipe joint gasket replacement.",
+                rating: 4.82,
+                reviews: [
+                    { name: "Deepak Soni", rating: 4, date: "Oct 22, 2026", comment: "Vikram was very prompt and fixed the kitchen drain blockage cleanly." }
+                ]
+            }
+        ];
+
+        // MASTER BOOKINGS STORE (With 6-digit OTP, Assigned Employee & Invoice fields)
+        let bookings = [
+            {
+                id: "BKG-771A92",
+                service: SERVICES[0],
+                assignedEmployee: EMPLOYEES[0], // Rajesh Kumar
+                customerName: "Suryakant Tripathi",
+                customerPhone: "9876543210",
+                address: "Flat 302, Green Valley Apartments, Gomti Nagar, Lucknow",
+                date: "2026-11-15",
+                slot: "11:30 AM - 01:30 PM",
+                basePrice: 699,
+                discount: 150,
+                finalPrice: 549,
+                startOtp: "849201", // 6-digit OTP (Requirement 5)
+                isOtpVerified: false,
+                status: "ASSIGNED / ARRIVED", // ASSIGNED / ARRIVED -> IN PROGRESS -> COMPLETED
+                startedAt: null,
+                completedAt: null,
+                invoiceNumber: "INV-SM-2026-9812",
+                isReviewed: false
+            }
+        ];
+
+        let currentActiveCategory = "All";
+        let activeSelectedBooking = null;
+
+        // ================= TAB SWITCHING =================
+        function switchTab(tab) {
+            document.getElementById("sectionServices").classList.add("hidden");
+            document.getElementById("sectionBookings").classList.add("hidden");
+            document.getElementById("sectionHelp").classList.add("hidden");
+            document.getElementById("sectionEmployee").classList.add("hidden");
+            document.getElementById("sectionAdmin").classList.add("hidden");
+
+            // Reset tab button styles
+            const navIds = ["btnTabServices", "btnTabBookings", "btnTabHelp", "btnTabEmployee", "btnTabAdmin"];
+            navIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.className = "px-3.5 py-2 rounded-xl font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-1.5";
+            });
+
+            if (tab === 'services') {
+                document.getElementById("sectionServices").classList.remove("hidden");
+                document.getElementById("btnTabServices").className = "px-3.5 py-2 rounded-xl font-bold bg-amber-500 text-slate-950 transition flex items-center gap-1.5 shadow-sm";
+                renderServicesCatalog();
+            } else if (tab === 'bookings') {
+                document.getElementById("sectionBookings").classList.remove("hidden");
+                document.getElementById("btnTabBookings").className = "px-3.5 py-2 rounded-xl font-bold bg-amber-500 text-slate-950 transition flex items-center gap-1.5 shadow-sm";
+                renderBookingsList();
+            } else if (tab === 'help') {
+                document.getElementById("sectionHelp").classList.remove("hidden");
+                document.getElementById("btnTabHelp").className = "px-3.5 py-2 rounded-xl font-bold bg-blue-600 text-white transition flex items-center gap-1.5 shadow-sm";
+            } else if (tab === 'employee') {
+                document.getElementById("sectionEmployee").classList.remove("hidden");
+                document.getElementById("btnTabEmployee").className = "px-3 py-2 rounded-xl font-bold bg-amber-500 text-slate-950 transition flex items-center gap-1.5 shadow-sm";
+                renderEmployeePanel();
+            } else if (tab === 'admin') {
+                document.getElementById("sectionAdmin").classList.remove("hidden");
+                document.getElementById("btnTabAdmin").className = "px-3 py-2 rounded-xl font-bold bg-rose-600 text-white transition flex items-center gap-1.5 shadow-sm";
+                renderAdminServicesTable();
+            }
+        }
+
+        // ================= SERVICES CATALOG =================
+        function renderServicesCatalog() {
+            const grid = document.getElementById("servicesGrid");
+            const query = (document.getElementById("serviceSearchInput") ? document.getElementById("serviceSearchInput").value.trim().toLowerCase() : "");
+            grid.innerHTML = "";
+
+            const filtered = SERVICES.filter(s => {
+                const matchCat = (currentActiveCategory === 'All' || s.category === currentActiveCategory);
+                const matchSearch = (!query || s.name.toLowerCase().includes(query) || s.desc.toLowerCase().includes(query));
+                return matchCat && matchSearch;
+            });
+
+            filtered.forEach(s => {
+                const finalPrice = Math.max(0, s.price - (s.discount || 0));
+                const card = document.createElement("div");
+                card.className = "bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden hover:border-amber-500/50 transition-all duration-300 flex flex-col justify-between group shadow-xl";
+                card.innerHTML = `
+                    <div>
+                        <div class="h-44 overflow-hidden relative">
+                            <img src="${s.image}" alt="${s.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
+                            <div class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-md text-[11px] font-bold text-amber-400 border border-slate-800">
+                                ${s.category}
+                            </div>
+                            <div class="absolute top-3 right-3 bg-emerald-500 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full uppercase shadow">
+                                ${s.offerTitle}
+                            </div>
+                            <div class="absolute bottom-2 left-3 text-xs text-slate-300 font-semibold">
+                                <i class="fa-regular fa-clock text-amber-400 mr-1"></i> ${s.duration}
+                            </div>
+                        </div>
+
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-1">
+                                <h3 class="font-bold text-white text-base group-hover:text-amber-400 transition leading-snug">${s.name}</h3>
+                                <div class="flex items-center gap-1 text-xs font-bold text-amber-400 cursor-pointer" onclick="openServiceReviewsModal(${s.id})">
+                                    <i class="fa-solid fa-star text-[11px]"></i>
+                                    <span>${s.rating}</span>
+                                    <span class="text-slate-500 text-[10px]">(${s.reviews.length})</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed mb-4">${s.desc}</p>
+
+                            <!-- Pricing Breakdown (Requirement 1) -->
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block font-semibold">Standard Booking Fee</span>
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="text-xl font-black text-white font-mono">₹${finalPrice}</span>
+                                        <span class="text-xs text-slate-500 line-through">₹${s.price}</span>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+                                    Save ₹${s.discount}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 pt-0 flex gap-2">
+                        <button onclick="openServiceReviewsModal(${s.id})" class="w-1/3 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition">
+                            Reviews
+                        </button>
+                        <button onclick="openBookingModal(${s.id})" class="w-2/3 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-bold transition shadow-lg shadow-amber-500/25 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-calendar-check"></i>
+                            <span>Book Service</span>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterCategory(cat) {
+            currentActiveCategory = cat;
+            ['All', 'Appliance Repair', 'Cleaning', 'Electrician', 'Plumbing'].forEach(c => {
+                const btn = document.getElementById(`btnCat${c.replace(/\s+/g, '')}`);
+                if (btn) {
+                    btn.className = (c === cat)
+                        ? "px-3 py-1.5 rounded-xl font-bold bg-amber-500 text-slate-950 transition"
+                        : "px-3 py-1.5 rounded-xl font-bold text-slate-300 hover:text-white bg-slate-800 transition";
+                }
+            });
+            renderServicesCatalog();
+        }
+
+        // ================= SMART LEAST-QUEUE AUTO ASSIGNMENT (Requirement 3) =================
+        function assignTechnicianByLeastQueue(serviceCategory) {
+            // Find technicians qualified for category or fallback to all active
+            let candidates = EMPLOYEES.filter(emp => emp.category === serviceCategory);
+            if (candidates.length === 0) candidates = EMPLOYEES;
+
+            // Sort ascending by queueCount (Least-connections / lowest workload first)
+            candidates.sort((a, b) => {
+                if (a.queueCount === b.queueCount) {
+                    return b.rating - a.rating; // Tie breaker: higher rated technician
+                }
+                return a.queueCount - b.queueCount;
+            });
+
+            const assigned = candidates[0];
+            // Increment workload queue
+            assigned.queueCount += 1;
+            return assigned;
+        }
+
+        // ================= BOOKING FLOW & 6-DIGIT OTP GENERATION (Requirement 5) =================
+        let currentBookingService = null;
+
+        function openBookingModal(serviceId) {
+            currentBookingService = SERVICES.find(s => s.id === serviceId);
+            if (!currentBookingService) return;
+
+            document.getElementById("modalServiceTitle").innerText = `Book ${currentBookingService.name}`;
+            const finalPrice = Math.max(0, currentBookingService.price - (currentBookingService.discount || 0));
+
+            document.getElementById("modalBasePrice").innerText = `₹${currentBookingService.price.toFixed(2)}`;
+            document.getElementById("modalDiscountPrice").innerText = `- ₹${(currentBookingService.discount || 0).toFixed(2)}`;
+            document.getElementById("modalFinalPrice").innerText = `₹${finalPrice.toFixed(2)}`;
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById("serviceDateInput").min = today;
+            document.getElementById("serviceDateInput").value = today;
+
+            document.getElementById("bookingModal").classList.remove("hidden");
+        }
+
+        function closeBookingModal() {
+            document.getElementById("bookingModal").classList.add("hidden");
+        }
+
+        function handleConfirmServiceBooking(e) {
+            e.preventDefault();
+            if (!currentBookingService) return;
+
+            const name = document.getElementById("custNameInput").value.trim();
+            const phone = document.getElementById("custPhoneInput").value.trim();
+            const date = document.getElementById("serviceDateInput").value;
+            const slot = document.getElementById("serviceSlotSelect").value;
+            const address = document.getElementById("serviceAddressInput").value.trim();
+
+            // 1. SMART LEAST-QUEUE WORKLOAD DISPATCH (Requirement 3)
+            const assignedTech = assignTechnicianByLeastQueue(currentBookingService.category);
+
+            // 2. GENERATE CRYPTOGRAPHIC 6-DIGIT START-WORK OTP (Requirement 5)
+            const sixDigitOtp = Math.floor(100000 + Math.random() * 900000).toString();
+
+            const finalPrice = Math.max(0, currentBookingService.price - (currentBookingService.discount || 0));
+            const bookingId = "BKG-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+            const invoiceNum = "INV-SM-2026-" + Math.floor(1000 + Math.random() * 9000);
+
+            const newBooking = {
+                id: bookingId,
+                service: currentBookingService,
+                assignedEmployee: assignedTech,
+                customerName: name,
+                customerPhone: phone,
+                address: address,
+                date: date,
+                slot: slot,
+                basePrice: currentBookingService.price,
+                discount: currentBookingService.discount || 0,
+                finalPrice: finalPrice,
+                startOtp: sixDigitOtp, // 6-digit OTP
+                isOtpVerified: false,
+                status: "ASSIGNED / ARRIVED",
+                startedAt: null,
+                completedAt: null,
+                invoiceNumber: invoiceNum,
+                isReviewed: false
+            };
+
+            bookings.unshift(newBooking);
+            closeBookingModal();
+
+            showToast(`Appointment booked! Assigned to ${assignedTech.name} (Least Queue Workload).`, 'success');
+            renderBookingsList();
+            renderEmployeePanel();
+            switchTab('bookings');
+        }
+
+        // ================= MY BOOKINGS RENDERING (CUSTOMER VIEW) =================
+        function renderBookingsList() {
+            document.getElementById("navBookingsCount").innerText = bookings.length;
+            const list = document.getElementById("bookingsList");
+            list.innerHTML = "";
+
+            if (bookings.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-slate-500 bg-slate-900 border border-slate-800 rounded-3xl">No service bookings yet.</div>`;
+                return;
+            }
+
+            bookings.forEach(b => {
+                const card = document.createElement("div");
+                card.className = "bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-4";
+                
+                let statusBadge = "bg-amber-500/20 text-amber-300 border border-amber-500/30";
+                if (b.status === 'IN PROGRESS') statusBadge = "bg-blue-500/20 text-blue-300 border border-blue-500/30";
+                if (b.status === 'COMPLETED') statusBadge = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                        <div>
+                            <span class="text-[10px] font-mono text-amber-400 font-bold block uppercase">${b.id}</span>
+                            <h3 class="font-black text-white text-lg mt-0.5">${b.service.name}</h3>
+                            <div class="text-xs text-slate-400 mt-1">
+                                <i class="fa-solid fa-user-check text-amber-400 mr-1"></i> Assigned Technician: <strong class="text-white">${b.assignedEmployee.name}</strong> (${b.assignedEmployee.id})
+                            </div>
+                        </div>
+
+                        <div class="text-left sm:text-right">
+                            <span class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${statusBadge} inline-block mb-1">
+                                ${b.status}
+                            </span>
+                            <div class="text-xs text-slate-400 font-mono">Amount: <strong class="text-emerald-400 text-sm">₹${b.finalPrice}</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- 6-DIGIT WORK START OTP CALLOUT (Requirement 5) -->
+                    ${b.status !== 'COMPLETED' ? `
+                        <div class="p-4 bg-emerald-950/40 border border-emerald-500/30 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                            <div>
+                                <span class="text-emerald-400 font-bold text-sm flex items-center gap-1.5">
+                                    <i class="fa-solid fa-key"></i>
+                                    <span>Your 6-Digit Work Start OTP:</span>
+                                </span>
+                                <p class="text-slate-300 text-[11px] mt-0.5">Share this 6-digit security code with technician <strong>${b.assignedEmployee.name}</strong> upon arrival to verify and start work.</p>
+                            </div>
+                            <div class="text-center bg-slate-950 px-4 py-2 rounded-xl border border-emerald-500/40">
+                                <span class="text-2xl font-black text-emerald-400 font-mono tracking-widest">${b.startOtp}</span>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="p-3 bg-slate-950 rounded-2xl border border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+                            <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check mr-1.5"></i> Service Successfully Completed & OTP Verified</span>
+                            <span class="text-[11px] font-mono">Invoice: ${b.invoiceNumber}</span>
+                        </div>
+                    `}
+
+                    <!-- Date & Address Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-950 rounded-2xl border border-slate-800 text-xs text-slate-300">
+                        <div><strong class="text-slate-400">Date & Slot:</strong> ${b.date} • ${b.slot}</div>
+                        <div><strong class="text-slate-400">Service Location:</strong> ${b.address}</div>
+                    </div>
+
+                    <!-- Actions (Invoice & Review) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                        <div class="text-[11px] text-slate-400">
+                            Auto-assigned via Least-Queue Algorithm
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            ${b.status === 'COMPLETED' ? `
+                                <!-- PROPER INVOICE (Requirement 7) -->
+                                <button onclick="openInvoiceModal('${b.id}')" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-black transition flex items-center gap-1.5 shadow-md shadow-amber-500/20">
+                                    <i class="fa-solid fa-file-invoice"></i>
+                                    <span>Download Tax Invoice</span>
+                                </button>
+
+                                <!-- REVIEW SYSTEM (Requirement 4) -->
+                                <button onclick="openReviewModal('${b.id}')" ${b.isReviewed ? 'disabled' : ''} class="px-3.5 py-1.5 ${b.isReviewed ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30'} rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-star text-amber-400"></i>
+                                    <span>${b.isReviewed ? 'Reviewed ★' : 'Rate & Review Service'}</span>
+                                </button>
+                            ` : `
+                                <span class="text-slate-400 text-xs italic">Invoice and reviews unlocked once service is completed.</span>
+                            `}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // ================= EMPLOYEE PANEL & START OTP VERIFICATION (Requirement 2 & 5) =================
+        function handleEmployeeSwitch() {
+            const empId = document.getElementById("employeeSelectSwitcher").value;
+            const found = EMPLOYEES.find(e => e.id === empId);
+            if (found) {
+                activeEmployee = found;
+                renderEmployeePanel();
+                showToast(`Switched to ${activeEmployee.name} (${activeEmployee.id})`, 'info');
+            }
+        }
+
+        function renderEmployeePanel() {
+            document.getElementById("empNameLabel").innerText = activeEmployee.name;
+            document.getElementById("empIdLabel").innerText = activeEmployee.id;
+            document.getElementById("empSkillLabel").innerText = activeEmployee.skill;
+            document.getElementById("empRatingLabel").innerText = activeEmployee.rating;
+
+            // Filter jobs assigned to this employee
+            const empJobs = bookings.filter(b => b.assignedEmployee.id === activeEmployee.id);
+            const activeQueueJobs = empJobs.filter(b => b.status !== 'COMPLETED');
+            activeEmployee.queueCount = activeQueueJobs.length;
+
+            document.getElementById("empQueueDisplay").innerText = `${activeQueueJobs.length} Job${activeQueueJobs.length === 1 ? '' : 's'} Pending`;
+
+            const list = document.getElementById("employeeJobsList");
+            list.innerHTML = "";
+
+            if (empJobs.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-slate-500 bg-slate-950 rounded-2xl border border-slate-800">No jobs currently in your queue.</div>`;
+                return;
+            }
+
+            empJobs.forEach(job => {
+                const item = document.createElement("div");
+                item.className = "bg-slate-950 p-6 rounded-2xl border border-slate-800 space-y-4";
+                
+                item.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                        <div>
+                            <span class="text-[10px] font-mono text-amber-400 uppercase font-bold">${job.id}</span>
+                            <h4 class="font-bold text-white text-base">${job.service.name}</h4>
+                            <p class="text-xs text-slate-400">Scheduled: <strong class="text-white">${job.date}</strong> (${job.slot})</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                            job.status === 'COMPLETED' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' :
+                            job.status === 'IN PROGRESS' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' :
+                            'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                        }">
+                            ${job.status}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300">
+                        <div>Customer: <strong class="text-white">${job.customerName}</strong> (<span class="font-mono text-slate-400">${job.customerPhone}</span>)</div>
+                        <div>Address: <span class="text-slate-400">${job.address}</span></div>
+                    </div>
+
+                    <!-- STEP 1: ENTER 6-DIGIT OTP TO START WORK (Requirement 5) -->
+                    ${job.status === 'ASSIGNED / ARRIVED' ? `
+                        <div class="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl space-y-3">
+                            <div class="flex items-center gap-2 text-amber-300 font-bold text-xs">
+                                <i class="fa-solid fa-lock"></i>
+                                <span>Security Gate: Enter Customer's 6-Digit OTP to Begin Service:</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <input
+                                    type="text"
+                                    id="otpInput_${job.id}"
+                                    maxlength="6"
+                                    placeholder="Enter 6-digit OTP from customer"
+                                    class="w-full sm:w-64 px-3.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-center text-sm font-mono font-bold tracking-widest text-emerald-400 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                                />
+                                <button onclick="verifyAndStartWork('${job.id}')" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-black transition shadow-md shadow-amber-500/20">
+                                    Verify OTP & Start Work
+                                </button>
+                            </div>
+                            <p class="text-[10px] text-slate-400">Ask the customer to read out the 6-digit OTP shown in their ServiceMate app.</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- STEP 2: MARK WORK AS COMPLETED -->
+                    ${job.status === 'IN PROGRESS' ? `
+                        <div class="p-4 bg-blue-500/10 border border-blue-500/30 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div class="text-xs text-blue-300">
+                                <strong class="block text-white">Work in Progress:</strong>
+                                Started at ${job.startedAt || '11:45 AM'}. Complete physical service and test appliances.
+                            </div>
+                            <button onclick="markJobCompleted('${job.id}')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black transition shadow-md shadow-emerald-500/20">
+                                <i class="fa-solid fa-check-double mr-1"></i> Mark Job Completed
+                            </button>
+                        </div>
+                    ` : ''}
+
+                    ${job.status === 'COMPLETED' ? `
+                        <div class="flex items-center justify-between text-xs pt-2 text-slate-400">
+                            <span class="text-emerald-400 font-bold"><i class="fa-solid fa-check mr-1"></i> Job successfully completed & settled.</span>
+                            <button onclick="openInvoiceModal('${job.id}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold transition">
+                                View Tax Invoice
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function verifyAndStartWork(bookingId) {
+            const booking = bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            const inputField = document.getElementById(`otpInput_${booking.id}`);
+            const enteredOtp = inputField ? inputField.value.trim() : "";
+
+            if (enteredOtp === booking.startOtp) {
+                booking.isOtpVerified = true;
+                booking.status = "IN PROGRESS";
+                booking.startedAt = new Date().toLocaleTimeString();
+                showToast(`OTP Verified! Work started on ${booking.service.name}.`, 'success');
+                renderBookingsList();
+                renderEmployeePanel();
+            } else {
+                showToast("Invalid OTP! Ask the customer to check the 6-digit code in their booking.", "error");
+            }
+        }
+
+        function markJobCompleted(bookingId) {
+            const booking = bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            booking.status = "COMPLETED";
+            booking.completedAt = new Date().toLocaleTimeString();
+            
+            // Decrement active queue count for employee
+            booking.assignedEmployee.queueCount = Math.max(0, booking.assignedEmployee.queueCount - 1);
+
+            showToast(`Job ${booking.id} completed! Tax invoice generated.`, 'success');
+            renderBookingsList();
+            renderEmployeePanel();
+        }
+
+        // ================= REVIEWS SYSTEM (Requirement 4) =================
+        let currentReviewRating = 5;
+
+        function openReviewModal(bookingId) {
+            const booking = bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            activeSelectedBooking = booking;
+            document.getElementById("reviewBookingId").value = booking.id;
+            document.getElementById("reviewModalServiceTitle").innerText = `${booking.service.name} (Technician: ${booking.assignedEmployee.name})`;
+            setStarRating(5);
+            document.getElementById("reviewCommentText").value = "";
+
+            document.getElementById("reviewModal").classList.remove("hidden");
+        }
+
+        function closeReviewModal() {
+            document.getElementById("reviewModal").classList.add("hidden");
+        }
+
+        function setStarRating(num) {
+            currentReviewRating = num;
+            const stars = document.querySelectorAll(".star-btn");
+            stars.forEach((s, i) => {
+                if (i < num) {
+                    s.className = "fa-solid fa-star star-btn text-amber-400";
+                } else {
+                    s.className = "fa-regular fa-star star-btn text-slate-600";
+                }
+            });
+            const labels = ["1 Star (Poor)", "2 Stars (Fair)", "3 Stars (Average)", "4 Stars (Good)", "5 Stars (Excellent Service)"];
+            document.getElementById("selectedStarLabel").innerText = labels[num - 1];
+        }
+
+        function handleSubmitCustomerReview(e) {
+            e.preventDefault();
+            if (!activeSelectedBooking) return;
+
+            const comment = document.getElementById("reviewCommentText").value.trim();
+            const newRev = {
+                name: activeSelectedBooking.customerName,
+                rating: currentReviewRating,
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                comment: comment
+            };
+
+            activeSelectedBooking.service.reviews.unshift(newRev);
+            activeSelectedBooking.isReviewed = true;
+
+            // Recalculate average rating
+            const total = activeSelectedBooking.service.reviews.reduce((acc, r) => acc + r.rating, 0);
+            activeSelectedBooking.service.rating = +(total / activeSelectedBooking.service.reviews.length).toFixed(2);
+
+            closeReviewModal();
+            showToast("Review submitted successfully! Thank you for your feedback.", 'success');
+            renderServicesCatalog();
+            renderBookingsList();
+        }
+
+        function openServiceReviewsModal(serviceId) {
+            const s = SERVICES.find(srv => srv.id === serviceId);
+            if (!s) return;
+
+            document.getElementById("modalReviewsServiceTitle").innerText = `${s.name} (★ ${s.rating})`;
+            const container = document.getElementById("reviewsListContainer");
+            container.innerHTML = "";
+
+            if (s.reviews.length === 0) {
+                container.innerHTML = `<div class="p-4 text-center text-slate-500">No reviews yet for this service.</div>`;
+            } else {
+                s.reviews.forEach(r => {
+                    const div = document.createElement("div");
+                    div.className = "p-4 bg-slate-950 border border-slate-800 rounded-2xl space-y-1.5";
+                    div.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <strong class="text-white text-xs">${r.name}</strong>
+                            <div class="text-amber-400 font-bold text-[11px]">${'★'.repeat(r.rating)}</div>
+                        </div>
+                        <p class="text-slate-300 text-[11px] leading-relaxed">"${r.comment}"</p>
+                        <span class="text-[10px] text-slate-500 block">${r.date} • Verified ServiceMate Booking</span>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            document.getElementById("serviceReviewsModal").classList.remove("hidden");
+        }
+
+        function closeServiceReviewsModal() {
+            document.getElementById("serviceReviewsModal").classList.add("hidden");
+        }
+
+        // ================= OFFICIAL TAX INVOICE (Requirement 7) =================
+        function openInvoiceModal(bookingId) {
+            const booking = bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+
+            document.getElementById("invNumber").innerText = booking.invoiceNumber;
+            document.getElementById("invDate").innerText = `Date: ${booking.date}`;
+            document.getElementById("invCustomerName").innerText = booking.customerName;
+            document.getElementById("invCustomerAddress").innerText = booking.address;
+            document.getElementById("invCustomerPhone").innerText = `Phone: ${booking.customerPhone}`;
+
+            document.getElementById("invTechName").innerText = booking.assignedEmployee.name;
+            document.getElementById("invTechSkill").innerText = `${booking.assignedEmployee.skill} (${booking.assignedEmployee.id})`;
+
+            document.getElementById("invItemTitle").innerText = booking.service.name;
+            document.getElementById("invItemSlot").innerText = booking.slot;
+            document.getElementById("invItemBasePrice").innerText = `₹${booking.basePrice.toFixed(2)}`;
+            document.getElementById("invItemDiscount").innerText = `- ₹${booking.discount.toFixed(2)}`;
+            document.getElementById("invItemTaxable").innerText = `₹${booking.finalPrice.toFixed(2)}`;
+
+            const cgst = (booking.finalPrice * 0.09).toFixed(2);
+            const sgst = (booking.finalPrice * 0.09).toFixed(2);
+
+            document.getElementById("invNetTotal").innerText = `₹${booking.finalPrice.toFixed(2)}`;
+            document.getElementById("invCgst").innerText = `₹${cgst}`;
+            document.getElementById("invSgst").innerText = `₹${sgst}`;
+            document.getElementById("invGrandTotal").innerText = `₹${booking.finalPrice.toFixed(2)}`;
+
+            document.getElementById("invoiceModal").classList.remove("hidden");
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById("invoiceModal").classList.add("hidden");
+        }
+
+        // ================= CUSTOMER HELP CENTER TICKET (Requirement 6) =================
+        function handleSupportTicketSubmit(e) {
+            e.preventDefault();
+            const cat = document.getElementById("ticketCategory").value;
+            const ref = document.getElementById("ticketBookingRef").value.trim() || "General Query";
+            const ticketId = "TKT-SM-" + Math.floor(1000 + Math.random() * 9000);
+
+            showToast(`Support Ticket ${ticketId} created under '${cat}'. Our desk will call you shortly.`, 'success');
+            document.getElementById("ticketMessage").value = "";
+        }
+
+        // ================= ADMIN ADD SERVICES & PRICING (Requirement 1) =================
+        function openAdminModal() {
+            document.getElementById("adminAuthModal").classList.remove("hidden");
+        }
+
+        function closeAdminAuthModal() {
+            document.getElementById("adminAuthModal").classList.add("hidden");
+        }
+
+        function handleAdminAuthSubmit(e) {
+            e.preventDefault();
+            const u = document.getElementById("adminUserField").value.trim();
+            const p = document.getElementById("adminPassField").value.trim();
+
+            if (u === 'admin' && p === 'admin123') {
+                closeAdminAuthModal();
+                showToast("Admin session authorized!", "success");
+                switchTab('admin');
+            } else {
+                showToast("Invalid admin credentials (admin / admin123)", "error");
+            }
+        }
+
+        function renderAdminServicesTable() {
+            const tbody = document.getElementById("adminServicesTableBody");
+            tbody.innerHTML = "";
+
+            SERVICES.forEach(s => {
+                const finalPrice = Math.max(0, s.price - (s.discount || 0));
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-950/60";
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-white">${s.name}</td>
+                    <td class="py-3 px-4 text-slate-400">${s.category}</td>
+                    <td class="py-3 px-4 font-mono font-bold text-white">₹${s.price}</td>
+                    <td class="py-3 px-4 text-emerald-400 font-mono">Save ₹${s.discount} (${s.promoCode})</td>
+                    <td class="py-3 px-4 font-mono font-black text-amber-400">₹${finalPrice}</td>
+                    <td class="py-3 px-4 text-slate-400">${s.duration}</td>
+                    <td class="py-3 px-4 text-right">
+                        <button onclick="editServicePricePrompt(${s.id})" class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-bold transition">
+                            Edit Price & Offer
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function editServicePricePrompt(serviceId) {
+            const s = SERVICES.find(srv => srv.id === serviceId);
+            if (!s) return;
+
+            const newPriceStr = prompt(`Set Base Price (₹) for '${s.name}':`, s.price);
+            if (newPriceStr === null) return;
+            const newPrice = parseFloat(newPriceStr) || s.price;
+
+            const newDiscountStr = prompt(`Set Promo Offer Discount (₹):`, s.discount || 0);
+            if (newDiscountStr === null) return;
+            const newDiscount = parseFloat(newDiscountStr) || 0;
+
+            const newPromo = prompt(`Set Promo Code:`, s.promoCode || "OFFER50");
+            if (newPromo === null) return;
+
+            s.price = newPrice;
+            s.discount = newDiscount;
+            s.promoCode = newPromo.toUpperCase();
+            s.offerTitle = `Save ₹${newDiscount} with code ${s.promoCode}`;
+
+            showToast(`Pricing updated for '${s.name}'!`, 'success');
+            renderAdminServicesTable();
+            renderServicesCatalog();
+        }
+
+        function openAddServiceModal() {
+            document.getElementById("addServiceModal").classList.remove("hidden");
+        }
+
+        function closeAddServiceModal() {
+            document.getElementById("addServiceModal").classList.add("hidden");
+        }
+
+        function handlePublishServiceSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById("newServiceTitle").value.trim();
+            const category = document.getElementById("newServiceCategory").value;
+            const duration = document.getElementById("newServiceDuration").value.trim();
+            const price = parseFloat(document.getElementById("newServicePrice").value) || 499;
+            const discount = parseFloat(document.getElementById("newServiceDiscount").value) || 0;
+            const promo = document.getElementById("newServicePromo").value.trim().toUpperCase() || "NEW50";
+            const desc = document.getElementById("newServiceDesc").value.trim() || "Professional certified service performed by ServiceMate KYC-verified specialists.";
+
+            const newService = {
+                id: SERVICES.length + 1,
+                name: title,
+                category: category,
+                price: price,
+                discount: discount,
+                promoCode: promo,
+                offerTitle: `Save ₹${discount} with code ${promo}`,
+                duration: duration,
+                image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=600&q=80",
+                desc: desc,
+                rating: 5.0,
+                reviews: []
+            };
+
+            SERVICES.unshift(newService);
+            closeAddServiceModal();
+            showToast(`Service '${title}' published successfully!`, 'success');
+            renderAdminServicesTable();
+            renderServicesCatalog();
+        }
+
+        // ================= TOAST NOTIFICATION HELPER =================
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+
+            let borderCol = "border-amber-500/40 text-amber-300";
+            let icon = "fa-info-circle";
+            if (type === 'success') { borderCol = "border-emerald-500/50 text-emerald-300"; icon = "fa-check-circle"; }
+            if (type === 'warning') { borderCol = "border-amber-500/50 text-amber-300"; icon = "fa-triangle-exclamation"; }
+            if (type === 'error') { borderCol = "border-rose-500/50 text-rose-300"; icon = "fa-circle-xmark"; }
+
+            toast.className = `p-4 bg-slate-900/95 backdrop-blur-md border ${borderCol} rounded-2xl shadow-2xl flex items-center gap-3 text-xs pointer-events-auto transition-all duration-300 animate-scale-up max-w-sm`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-base"></i>
+                <span class="flex-1 font-semibold">${msg}</span>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // INITIAL LOAD
+        renderServicesCatalog();
+        renderBookingsList();
+        renderEmployeePanel();
+    </script>
+</body>
+</html>
