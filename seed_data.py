@@ -1,4 +1,4 @@
-import os
+﻿import os
 import django
 from datetime import date, time, timedelta
 
@@ -21,7 +21,7 @@ def run_seed():
         return
 
     print("[INFO] Creating Superuser & Platform Administrator...")
-    admin = CustomUser.objects.create_superuser('admin', 'admin@servicemate.com', 'admin123', role=CustomUser.Role.ADMIN)
+    admin = CustomUser.objects.create_superuser('admin', 'admin@servicemate.com', os.environ.get('SERVICEMATE_ADMIN_PW', 'ChangeMeAdmin!2026'), role=CustomUser.Role.ADMIN)
 
     # 1. Create Categories
     cats = [
@@ -117,7 +117,7 @@ def run_seed():
     )
 
     # 4. Create Customer and Address
-    cust = CustomUser.objects.create_user('suryakant', 'suryakant@gmail.com', 'user123', role=CustomUser.Role.CUSTOMER, phone_number='+91 9876543210', city='Lucknow')
+    cust = CustomUser.objects.create_user('yash', 'yash@example.com', 'user123', role=CustomUser.Role.CUSTOMER, phone_number='+91 9876543210', city='Lucknow')
     addr = Address.objects.create(user=cust, street='Flat 302, Green Valley Apartments', landmark='Near Sahara Hospital', area='Gomti Nagar', city='Lucknow', pincode='226010', is_default=True)
 
     # 5. Create TimeSlot and Booking with 6-Digit OTP
@@ -137,9 +137,8 @@ def run_seed():
     )
 
     print("[SUCCESS] ServiceMate database successfully seeded with technicians, least-queue queues, 6-digit OTPs, and tax invoices!")
-    print("Admin: admin / admin123")
-    print("Employee: rajesh / tech123")
-    print("Customer: suryakant / user123")
+    print("Seed complete. Configure SERVICEMATE_ADMIN_PW before local use.")
+    
 
 if __name__ == '__main__':
     run_seed()

@@ -38,7 +38,7 @@ class Booking(models.Model):
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='bookings')
     service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name='bookings')
     
-    # Smart Auto-Assigned Technician (Requirement 3: Least-Queue algorithm)
+    # Smart Auto-Assigned Technician
     assigned_employee = models.ForeignKey(ProviderProfile, on_delete=models.SET_NULL, null=True, related_name='assigned_bookings')
     
     timeslot = models.OneToOneField(TimeSlot, on_delete=models.SET_NULL, null=True, blank=True, related_name='booking')
@@ -50,13 +50,13 @@ class Booking(models.Model):
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     total_price = models.DecimalField(max_digits=10, decimal_places=2)
     
-    # Security 6-Digit Work Start OTP (Requirement 5)
+    # Security 6-Digit Work Start OTP
     start_otp = models.CharField(max_length=6, default=generate_6digit_otp)
     is_otp_verified = models.BooleanField(default=False)
     started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     
-    # Tax Invoice metadata (Requirement 7)
+    # Tax Invoice metadata
     invoice_number = models.CharField(max_length=30, unique=True, default=generate_invoice_number)
     
     notes = models.TextField(blank=True, help_text="Special instructions for the technician.")

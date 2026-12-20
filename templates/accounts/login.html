@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Sign In — ServiceMate{% endblock %}
 
 {% block content %}
@@ -32,10 +32,8 @@
       </div>
 
       <div class="mt-4 p-3 bg-light rounded-3 small">
-        <div class="fw-bold mb-1"><i class="bi bi-info-circle me-1"></i> Demo Accounts:</div>
-        <div><strong>Admin:</strong> admin / admin123</div>
-        <div><strong>Provider (AC/Electrician):</strong> ramesh / provider123</div>
-        <div><strong>Customer:</strong> amit / customer123</div>
+        <div class="fw-bold mb-1"><i class="bi bi-info-circle me-1"></i> Local Seeding:</div>
+        <div class='text-muted'>Run <code>python seed_data.py</code> locally with configured credentials to preview role logins.</div>
       </div>
     </div>
   </div>
